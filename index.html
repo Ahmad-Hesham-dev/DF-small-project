@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DF Team</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-completed {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .role-tag {
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .difficulty-badge {
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header / Navigation -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-3 mb-4 md:mb-0">
+                    <i class="fas fa-users text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">DF Team</h1>
+                        <p class="text-sm opacity-90">Smart Team Management System</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-6 items-center">
+                    <!-- Role Selection -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm font-medium">Role:</span>
+                        <div class="relative">
+                            <select id="roleSelector" class="bg-white text-gray-800 px-3 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 appearance-none cursor-pointer">
+                                <option value="leader">Team Leader</option>
+                                <option value="programming">Programming</option>
+                                <option value="media">Media</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notificationBtn" class="relative p-2 rounded-full hover:bg-white/20 transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="notificationCount" class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">2</span>
+                        </button>
+                        <!-- Notification Dropdown (Hidden by default) -->
+                        <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white text-gray-800 rounded-lg shadow-xl z-10">
+                            <div class="p-4 border-b">
+                                <h3 class="font-bold">Notifications</h3>
+                            </div>
+                            <div class="max-h-64 overflow-y-auto">
+                                <div class="p-3 border-b hover:bg-gray-50 cursor-pointer">
+                                    <div class="flex items-start">
+                                        <div class="bg-green-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-check text-green-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-sm">Task Completed</p>
+                                            <p class="text-xs text-gray-500">You've completed "Update Dashboard"</p>
+                                            <p class="text-xs text-gray-400 mt-1">2 min ago</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-b hover:bg-gray-50 cursor-pointer">
+                                    <div class="flex items-start">
+                                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-question text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-sm">Quiz Available</p>
+                                            <p class="text-xs text-gray-500">New quiz for completed task</p>
+                                            <p class="text-xs text-gray-400 mt-1">10 min ago</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-3">
+                        <div class="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <p id="userName" class="font-medium">Ahmed Abdelraouf</p>
+                            <p id="userRole" class="text-xs opacity-80">Team Leader</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Tabs Navigation -->
+        <div class="flex flex-wrap border-b border-gray-200 mb-8">
+            <button id="tasksTab" class="tab-active px-4 py-3 text-lg font-medium focus:outline-none">
+                <i class="fas fa-tasks mr-2"></i>Tasks
+            </button>
+            <button id="quizTab" class="px-4 py-3 text-lg font-medium focus:outline-none text-gray-600 hover:text-gray-900">
+                <i class="fas fa-question-circle mr-2"></i>Quiz
+            </button>
+            <button id="leaderboardTab" class="px-4 py-3 text-lg font-medium focus:outline-none text-gray-600 hover:text-gray-900">
+                <i class="fas fa-trophy mr-2"></i>Leaderboard
+            </button>
+            <button id="analyticsTab" class="px-4 py-3 text-lg font-medium focus:outline-none text-gray-600 hover:text-gray-900">
+                <i class="fas fa-chart-bar mr-2"></i>Analytics
+            </button>
+        </div>
+        
+        <!-- Content Sections -->
+        <div id="contentSections">
+            <!-- Tasks Section -->
+            <section id="tasksSection" class="fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Task Management</h2>
+                    <p class="text-gray-600">Manage your team's tasks, track progress and deadlines.</p>
+                </div>
+                
+                <!-- Task Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Tasks</p>
+                                <p class="text-3xl font-bold mt-1">12</p>
+                            </div>
+                            <div class="bg-blue-100 p-4 rounded-full">
+                                <i class="fas fa-tasks text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Completed</span>
+                                <span>5/12</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 42%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Pending Tasks</p>
+                                <p class="text-3xl font-bold mt-1">7</p>
+                            </div>
+                            <div class="bg-yellow-100 p-4 rounded-full">
+                                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Due Soon</span>
+                                <span>3</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Team Score</p>
+                                <p class="text-3xl font-bold mt-1" id="teamScore">87.2</p>
+                            </div>
+                            <div class="bg-green-100 p-4 rounded-full">
+                                <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>This Month</span>
+                                <span class="text-green-600">+5.8%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full" style="width: 87.2%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Task List -->
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-bold">Task List</h3>
+                        <p class="text-gray-600 text-sm">Click on a task to mark it as completed</p>
+                    </div>
+                    <div id="taskList" class="divide-y divide-gray-100">
+                        <!-- Tasks will be dynamically loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Quiz Section (Initially hidden) -->
+            <section id="quizSection" class="hidden fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Knowledge Quiz</h2>
+                    <p class="text-gray-600">Complete quizzes to improve your score and knowledge.</p>
+                </div>
+                
+                <div id="quizContainer" class="bg-white rounded-xl shadow p-6">
+                    <div class="text-center py-8">
+                        <div class="inline-block bg-blue-100 p-4 rounded-full mb-4">
+                            <i class="fas fa-question-circle text-blue-600 text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Complete a Task First!</h3>
+                        <p class="text-gray-600 mb-6">Quizzes become available after you complete tasks. Complete a task from the Tasks tab to unlock quizzes.</p>
+                        <button id="goToTasksBtn" class="gradient-bg text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition">
+                            <i class="fas fa-tasks mr-2"></i>Go to Tasks
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Leaderboard Section (Initially hidden) -->
+            <section id="leaderboardSection" class="hidden fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Team Leaderboard</h2>
+                    <p class="text-gray-600">See how team members rank based on their performance scores.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Leaderboard -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow overflow-hidden">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h3 class="text-lg font-bold">Top Performers</h3>
+                                <p class="text-gray-600 text-sm">Updated in real-time</p>
+                            </div>
+                            <div id="leaderboardList">
+                                <!-- Leaderboard will be dynamically loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Score Breakdown -->
+                    <div>
+                        <div class="bg-white rounded-xl shadow p-6 mb-6">
+                            <h3 class="text-lg font-bold mb-4">Your Score Breakdown</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">Activity (30%)</span>
+                                        <span class="text-sm font-bold" id="activityScore">88</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-500 h-2 rounded-full" style="width: 88%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">Commitment (30%)</span>
+                                        <span class="text-sm font-bold" id="commitmentScore">92</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 92%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">Quality (40%)</span>
+                                        <span class="text-sm font-bold" id="qualityScore">85</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-purple-500 h-2 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-lg font-bold">Final Score</span>
+                                    <span class="text-2xl font-bold text-blue-600" id="finalScore">87.8</span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Final Score = (Activity*0.3 + Commitment*0.3 + Quality*0.4)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow p-6">
+                            <h3 class="text-lg font-bold mb-4">Department Performance</h3>
+                            <canvas id="departmentChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Analytics Section (Initially hidden) -->
+            <section id="analyticsSection" class="hidden fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Analytics Dashboard</h2>
+                    <p class="text-gray-600">Visual insights into team performance and task completion trends.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h3 class="text-lg font-bold mb-4">Task Completion Rate</h3>
+                        <canvas id="taskCompletionChart"></canvas>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h3 class="text-lg font-bold mb-4">Performance Trends</h3>
+                        <canvas id="performanceTrendChart"></canvas>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h3 class="text-lg font-bold mb-4">Task Distribution by Department</h3>
+                        <canvas id="taskDistributionChart"></canvas>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h3 class="text-lg font-bold mb-4">Top Members by Score</h3>
+                        <canvas id="topMembersChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg max-w-md">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-3 text-xl"></i>
+            <div>
+                <p class="font-bold">Success!</p>
+                <p id="toastMessage">Task marked as completed!</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript Code -->
+    <script>
+        // =========== APPLICATION DATA AND STATE ===========
+        // Simulated database using localStorage
+        const Storage = {
+            get: (key) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            },
+            set: (key, value) => {
+                localStorage.setItem(key, JSON.stringify(value));
+            },
+            clear: () => {
+                localStorage.clear();
+            }
+        };
+
+        // Initialize data if not exists
+        const initializeData = () => {
+            if (!Storage.get('teamData')) {
+                const initialData = {
+                    tasks: [
+                        { id: 1, title: "Design Homepage UI", department: "Media", difficulty: "Medium", deadline: "2023-10-15", completed: false, assignedTo: ["media", "leader"] },
+                        { id: 2, title: "Fix Authentication Bug", department: "Programming", difficulty: "Hard", deadline: "2023-10-10", completed: true, assignedTo: ["programming", "leader"] },
+                        { id: 3, title: "Create Social Media Posts", department: "Media", difficulty: "Easy", deadline: "2023-10-05", completed: false, assignedTo: ["media"] },
+                        { id: 4, title: "Optimize Database Queries", department: "Programming", difficulty: "Hard", deadline: "2023-10-20", completed: false, assignedTo: ["programming"] },
+                        { id: 5, title: "Prepare Monthly Report", department: "Leader", difficulty: "Medium", deadline: "2023-10-12", completed: true, assignedTo: ["leader"] },
+                        { id: 6, title: "Update API Documentation", department: "Programming", difficulty: "Medium", deadline: "2023-10-18", completed: false, assignedTo: ["programming", "leader"] },
+                        { id: 7, title: "Design Logo Variants", department: "Media", difficulty: "Easy", deadline: "2023-10-08", completed: false, assignedTo: ["media"] },
+                        { id: 8, title: "Implement Payment Gateway", department: "Programming", difficulty: "Hard", deadline: "2023-10-25", completed: false, assignedTo: ["programming"] },
+                        { id: 9, title: "Plan Team Building Event", department: "Leader", difficulty: "Easy", deadline: "2023-10-30", completed: false, assignedTo: ["leader"] },
+                        { id: 10, title: "Create Video Tutorial", department: "Media", difficulty: "Medium", deadline: "2023-10-22", completed: false, assignedTo: ["media"] }
+                    ],
+                    members: [
+                        { id: 1, name: "Ahmed Abdelraouf", role: "leader", activity: 88, commitment: 92, quality: 85, totalScore: 87.8 },
+                        { id: 2, name: "Salma Alaa", role: "programming", activity: 94, commitment: 90, quality: 96, totalScore: 93.6 },
+                        { id: 3, name: "Hla Sarhan", role: "media", activity: 92, commitment: 85, quality: 88, totalScore: 88.3 },
+                        { id: 4, name: "Ahmed Hesham", role: "programming", activity: 85, commitment: 88, quality: 90, totalScore: 87.9 },
+                        { id: 5, name: "Eyad Ahmed", role: "programming", activity: 90, commitment: 92, quality: 89, totalScore: 90.1 },
+                        { id: 6, name: "Soha", role: "media", activity: 82, commitment: 90, quality: 87, totalScore: 86.4 },
+                        { id: 7, name: "Ahmed Kamal", role: "media", activity: 78, commitment: 85, quality: 82, totalScore: 81.7 },
+                        { id: 8, name: "Ziad", role: "media", activity: 88, commitment: 82, quality: 85, totalScore: 84.7 }
+                    ],
+                    quizzes: [
+                        { 
+                            id: 1, 
+                            taskId: 2, 
+                            title: "Authentication Security", 
+                            questions: [
+                                { 
+                                    question: "Which of the following is the most secure authentication method?", 
+                                    options: ["Basic Auth", "OAuth 2.0", "API Keys", "JWT Tokens"], 
+                                    correctAnswer: 1 
+                                },
+                                { 
+                                    question: "What should be the minimum length for a secure password?", 
+                                    options: ["6 characters", "8 characters", "12 characters", "16 characters"], 
+                                    correctAnswer: 2 
+                                },
+                                { 
+                                    question: "Which HTTP status code indicates successful authentication?", 
+                                    options: ["200 OK", "201 Created", "401 Unauthorized", "403 Forbidden"], 
+                                    correctAnswer: 0 
+                                }
+                            ] 
+                        },
+                        { 
+                            id: 2, 
+                            taskId: 5, 
+                            title: "Reporting Best Practices", 
+                            questions: [
+                                { 
+                                    question: "What is the most important element of a monthly report?", 
+                                    options: ["Length", "Visual Design", "Executive Summary", "Appendices"], 
+                                    correctAnswer: 2 
+                                },
+                                { 
+                                    question: "Which chart type is best for showing trends over time?", 
+                                    options: ["Pie Chart", "Bar Chart", "Line Chart", "Scatter Plot"], 
+                                    correctAnswer: 2 
+                                }
+                            ] 
+                        }
+                    ],
+                    completedQuizzes: [],
+                    currentRole: "leader",
+                    notifications: [
+                        { id: 1, type: "task", message: "You've completed 'Fix Authentication Bug'", time: "2 min ago", read: false },
+                        { id: 2, type: "quiz", message: "New quiz available for completed task", time: "10 min ago", read: false }
+                    ]
+                };
+                Storage.set('teamData', initialData);
+            }
+            return Storage.get('teamData');
+        };
+
+        // Application state
+        let appState = initializeData();
+        let currentRole = appState.currentRole;
+        let activeQuiz = null;
+        let quizAnswers = [];
+        let currentQuestionIndex = 0;
+
+        // =========== DOM ELEMENTS ===========
+        const roleSelector = document.getElementById('roleSelector');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const notificationCount = document.getElementById('notificationCount');
+        const tabs = {
+            tasks: document.getElementById('tasksTab'),
+            quiz: document.getElementById('quizTab'),
+            leaderboard: document.getElementById('leaderboardTab'),
+            analytics: document.getElementById('analyticsTab')
+        };
+        const sections = {
+            tasks: document.getElementById('tasksSection'),
+            quiz: document.getElementById('quizSection'),
+            leaderboard: document.getElementById('leaderboardSection'),
+            analytics: document.getElementById('analyticsSection')
+        };
+        const taskList = document.getElementById('taskList');
+        const quizContainer = document.getElementById('quizContainer');
+        const goToTasksBtn = document.getElementById('goToTasksBtn');
+        const leaderboardList = document.getElementById('leaderboardList');
+        const activityScore = document.getElementById('activityScore');
+        const commitmentScore = document.getElementById('commitmentScore');
+        const qualityScore = document.getElementById('qualityScore');
+        const finalScore = document.getElementById('finalScore');
+        const teamScore = document.getElementById('teamScore');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // =========== DIFFICULTY AND DEPARTMENT COLORS ===========
+        const difficultyColors = {
+            "Easy": "bg-green-100 text-green-800",
+            "Medium": "bg-yellow-100 text-yellow-800",
+            "Hard": "bg-red-100 text-red-800"
+        };
+
+        const departmentColors = {
+            "Programming": "bg-blue-100 text-blue-800",
+            "Media": "bg-purple-100 text-purple-800",
+            "Leader": "bg-indigo-100 text-indigo-800"
+        };
+
+        const roleNames = {
+            "leader": "Team Leader",
+            "programming": "Programming",
+            "media": "Media"
+        };
+
+        // =========== UTILITY FUNCTIONS ===========
+        const showToast = (message) => {
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            
+            setTimeout(() => {
+                toast.classList.remove('flex');
+                toast.classList.add('hidden');
+            }, 3000);
+        };
+
+        const formatDate = (dateString) => {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        };
+
+        const calculateDaysLeft = (deadline) => {
+            const today = new Date();
+            const deadlineDate = new Date(deadline);
+            const diffTime = deadlineDate - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        };
+
+        const updateStorage = () => {
+            appState.currentRole = currentRole;
+            Storage.set('teamData', appState);
+        };
+
+        const calculateFinalScore = (activity, commitment, quality) => {
+            return (activity * 0.3 + commitment * 0.3 + quality * 0.4).toFixed(1);
+        };
+
+        // =========== ROLE MANAGEMENT ===========
+        const updateUIForRole = () => {
+            // Update UI elements based on current role
+            userRole.textContent = roleNames[currentRole];
+            roleSelector.value = currentRole;
+            
+            // Update user name based on role
+            const currentMember = appState.members.find(m => m.role === currentRole);
+            if (currentMember) {
+                userName.textContent = currentMember.name;
+                
+                // Update score display
+                activityScore.textContent = currentMember.activity;
+                commitmentScore.textContent = currentMember.commitment;
+                qualityScore.textContent = currentMember.quality;
+                finalScore.textContent = calculateFinalScore(
+                    currentMember.activity, 
+                    currentMember.commitment, 
+                    currentMember.quality
+                );
+            }
+            
+            // Update task list
+            renderTasks();
+            
+            // Update leaderboard
+            renderLeaderboard();
+            
+            // Update charts
+            updateCharts();
+            
+            // Show/hide elements based on role
+            const analyticsTab = document.getElementById('analyticsTab');
+            if (currentRole !== 'leader') {
+                analyticsTab.classList.add('hidden');
+                if (tabs.analytics.classList.contains('tab-active')) {
+                    switchTab('tasks');
+                }
+            } else {
+                analyticsTab.classList.remove('hidden');
+            }
+        };
+
+        // =========== TASK MANAGEMENT ===========
+        const renderTasks = () => {
+            taskList.innerHTML = '';
+            
+            // Filter tasks based on current role
+            const filteredTasks = appState.tasks.filter(task => 
+                task.assignedTo.includes(currentRole)
+            );
+            
+            // Sort tasks: incomplete first, then by deadline
+            filteredTasks.sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                return new Date(a.deadline) - new Date(b.deadline);
+            });
+            
+            // Calculate task stats
+            const totalTasks = filteredTasks.length;
+            const completedTasks = filteredTasks.filter(task => task.completed).length;
+            const pendingTasks = totalTasks - completedTasks;
+            
+            // Update task stats in UI
+            document.querySelector('.text-3xl.font-bold.mt-1').textContent = totalTasks;
+            document.querySelector('.bg-green-500.h-2.rounded-full').style.width = `${(completedTasks/totalTasks) * 100}%`;
+            document.querySelector('.flex.justify-between.text-sm.mb-1 span:last-child').textContent = `${completedTasks}/${totalTasks}`;
+            
+            // Update pending tasks
+            const pendingTasksEl = document.querySelectorAll('.text-3xl.font-bold.mt-1')[1];
+            pendingTasksEl.textContent = pendingTasks;
+            
+            // Calculate tasks due soon (within 3 days)
+            const dueSoonTasks = filteredTasks.filter(task => {
+                if (task.completed) return false;
+                const daysLeft = calculateDaysLeft(task.deadline);
+                return daysLeft <= 3 && daysLeft >= 0;
+            }).length;
+            
+            document.querySelectorAll('.flex.justify-between.text-sm.mb-1 span:last-child')[1].textContent = dueSoonTasks;
+            document.querySelector('.bg-yellow-500.h-2.rounded-full').style.width = `${(dueSoonTasks/pendingTasks) * 100}%`;
+            
+            // Render each task
+            filteredTasks.forEach(task => {
+                const daysLeft = calculateDaysLeft(task.deadline);
+                const isOverdue = daysLeft < 0 && !task.completed;
+                
+                const taskElement = document.createElement('div');
+                taskElement.className = `p-4 hover:bg-gray-50 cursor-pointer transition ${task.completed ? 'task-completed' : ''}`;
+                taskElement.dataset.id = task.id;
+                
+                taskElement.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div class="mt-1">
+                                <button class="task-checkbox w-6 h-6 rounded-full border-2 flex items-center justify-center ${task.completed ? 'bg-green-500 border-green-500' : 'border-gray-300'}" data-id="${task.id}">
+                                    ${task.completed ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
+                                </button>
+                            </div>
+                            <div>
+                                <h4 class="font-bold ${task.completed ? 'text-gray-500' : 'text-gray-800'}">${task.title}</h4>
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                    <span class="role-tag ${departmentColors[task.department]}">${task.department}</span>
+                                    <span class="difficulty-badge ${difficultyColors[task.difficulty]}">${task.difficulty}</span>
+                                    <span class="text-sm ${isOverdue ? 'text-red-600 font-bold' : daysLeft < 3 ? 'text-yellow-600' : 'text-gray-500'}">
+                                        <i class="far fa-clock mr-1"></i>
+                                        ${isOverdue ? `Overdue ${Math.abs(daysLeft)} days` : 
+                                          daysLeft === 0 ? 'Due today' : 
+                                          daysLeft === 1 ? 'Due tomorrow' : 
+                                          `Due in ${daysLeft} days`}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 sm:mt-0">
+                            <span class="text-sm text-gray-500">${formatDate(task.deadline)}</span>
+                        </div>
+                    </div>
+                `;
+                
+                taskList.appendChild(taskElement);
+            });
+            
+            // Add event listeners to checkboxes
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const taskId = parseInt(checkbox.dataset.id);
+                    toggleTaskCompletion(taskId);
+                });
+            });
+            
+            // Add event listeners to task items
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                const taskItem = checkbox.closest('.p-4');
+                taskItem.addEventListener('click', (e) => {
+                    if (e.target !== checkbox) {
+                        const taskId = parseInt(taskItem.dataset.id);
+                        toggleTaskCompletion(taskId);
+                    }
+                });
+            });
+        };
+
+        const toggleTaskCompletion = (taskId) => {
+            const task = appState.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            task.completed = !task.completed;
+            
+            // If task is completed, check for associated quiz
+            if (task.completed) {
+                const associatedQuiz = appState.quizzes.find(q => q.taskId === taskId);
+                if (associatedQuiz) {
+                    // Show notification for quiz availability
+                    appState.notifications.unshift({
+                        id: Date.now(),
+                        type: "quiz",
+                        message: `New quiz available: "${associatedQuiz.title}"`,
+                        time: "Just now",
+                        read: false
+                    });
+                    
+                    // Update notification count
+                    updateNotificationCount();
+                    
+                    // Show toast
+                    showToast(`Task completed! Quiz "${associatedQuiz.title}" is now available.`);
+                } else {
+                    showToast("Task marked as completed!");
+                }
+                
+                // Update user score
+                const currentMember = appState.members.find(m => m.role === currentRole);
+                if (currentMember) {
+                    // Increase activity score when completing tasks
+                    currentMember.activity = Math.min(100, currentMember.activity + 2);
+                    currentMember.totalScore = parseFloat(calculateFinalScore(
+                        currentMember.activity, 
+                        currentMember.commitment, 
+                        currentMember.quality
+                    ));
+                    
+                    // Update UI
+                    activityScore.textContent = currentMember.activity;
+                    finalScore.textContent = currentMember.totalScore;
+                    
+                    // Update team score
+                    updateTeamScore();
+                }
+            } else {
+                showToast("Task marked as incomplete!");
+            }
+            
+            updateStorage();
+            renderTasks();
+            renderLeaderboard();
+            updateCharts();
+        };
+
+        const updateTeamScore = () => {
+            // Calculate average team score
+            const total = appState.members.reduce((sum, member) => sum + member.totalScore, 0);
+            const average = (total / appState.members.length).toFixed(1);
+            teamScore.textContent = average;
+        };
+
+        // =========== QUIZ MANAGEMENT ===========
+        const checkForAvailableQuiz = () => {
+            // Check if current user has completed tasks with available quizzes
+            const completedTaskIds = appState.tasks
+                .filter(task => task.completed && task.assignedTo.includes(currentRole))
+                .map(task => task.id);
+            
+            const availableQuizzes = appState.quizzes.filter(quiz => 
+                completedTaskIds.includes(quiz.taskId) && 
+                !appState.completedQuizzes.some(cq => cq.quizId === quiz.id && cq.userRole === currentRole)
+            );
+            
+            return availableQuizzes.length > 0 ? availableQuizzes[0] : null;
+        };
+
+        const renderQuiz = (quiz) => {
+            activeQuiz = quiz;
+            currentQuestionIndex = 0;
+            quizAnswers = [];
+            
+            const quizHTML = `
+                <div class="quiz-content">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold">${quiz.title}</h3>
+                        <p class="text-gray-600">Complete this quiz to improve your knowledge and score.</p>
+                    </div>
+                    
+                    <div id="quizProgress" class="mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-medium">Question 1 of ${quiz.questions.length}</span>
+                            <span class="font-medium">Score: 0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="quizProgressBar" class="bg-blue-500 h-2 rounded-full" style="width: ${(1/quiz.questions.length)*100}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="quizQuestionContainer">
+                        <!-- Questions will be loaded here dynamically -->
+                    </div>
+                </div>
+            `;
+            
+            quizContainer.innerHTML = quizHTML;
+            renderQuestion();
+        };
+
+        const renderQuestion = () => {
+            if (!activeQuiz || currentQuestionIndex >= activeQuiz.questions.length) return;
+            
+            const question = activeQuiz.questions[currentQuestionIndex];
+            const questionContainer = document.getElementById('quizQuestionContainer');
+            
+            questionContainer.innerHTML = `
+                <div class="mb-8">
+                    <h4 class="text-lg font-bold mb-4">${question.question}</h4>
+                    <div class="space-y-3" id="quizOptions">
+                        ${question.options.map((option, index) => `
+                            <div class="quiz-option p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition" data-index="${index}">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-3 flex items-center justify-center">
+                                        <div class="w-3 h-3 rounded-full bg-blue-500 hidden"></div>
+                                    </div>
+                                    <span>${option}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="prevQuestionBtn" class="px-5 py-2 border border-gray-300 rounded-lg ${currentQuestionIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                        <i class="fas fa-arrow-left mr-2"></i>Previous
+                    </button>
+                    
+                    ${currentQuestionIndex < activeQuiz.questions.length - 1 ? 
+                        `<button id="nextQuestionBtn" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </button>` :
+                        `<button id="submitQuizBtn" class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                            Submit Quiz <i class="fas fa-check ml-2"></i>
+                        </button>`
+                    }
+                </div>
+            `;
+            
+            // Update progress
+            document.querySelector('#quizProgress span:first-child').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${activeQuiz.questions.length}`;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / activeQuiz.questions.length) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progressPercent}%`;
+            
+            // Add event listeners to options
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    // Remove selected class from all options
+                    document.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.classList.remove('border-blue-500', 'bg-blue-50');
+                        opt.querySelector('.w-3.h-3.rounded-full').classList.add('hidden');
+                    });
+                    
+                    // Add selected class to clicked option
+                    option.classList.add('border-blue-500', 'bg-blue-50');
+                    option.querySelector('.w-3.h-3.rounded-full').classList.remove('hidden');
+                    
+                    // Store answer
+                    const selectedIndex = parseInt(option.dataset.index);
+                    quizAnswers[currentQuestionIndex] = selectedIndex;
+                });
+            });
+            
+            // Restore previous answer if exists
+            if (quizAnswers[currentQuestionIndex] !== undefined) {
+                const option = document.querySelector(`.quiz-option[data-index="${quizAnswers[currentQuestionIndex]}"]`);
+                if (option) {
+                    option.classList.add('border-blue-500', 'bg-blue-50');
+                    option.querySelector('.w-3.h-3.rounded-full').classList.remove('hidden');
+                }
+            }
+            
+            // Add event listeners to navigation buttons
+            const prevBtn = document.getElementById('prevQuestionBtn');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    if (currentQuestionIndex > 0) {
+                        currentQuestionIndex--;
+                        renderQuestion();
+                    }
+                });
+            }
+            
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (quizAnswers[currentQuestionIndex] !== undefined) {
+                        currentQuestionIndex++;
+                        renderQuestion();
+                    } else {
+                        alert('Please select an answer before proceeding.');
+                    }
+                });
+            }
+            
+            const submitBtn = document.getElementById('submitQuizBtn');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', submitQuiz);
+            }
+        };
+
+        const submitQuiz = () => {
+            if (quizAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before submitting.');
+                return;
+            }
+            
+            // Calculate score
+            let correctAnswers = 0;
+            activeQuiz.questions.forEach((question, index) => {
+                if (quizAnswers[index] === question.correctAnswer) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = (correctAnswers / activeQuiz.questions.length) * 100;
+            
+            // Record quiz completion
+            appState.completedQuizzes.push({
+                quizId: activeQuiz.id,
+                userRole: currentRole,
+                score: score,
+                date: new Date().toISOString()
+            });
+            
+            // Update user score based on quiz performance
+            const currentMember = appState.members.find(m => m.role === currentRole);
+            if (currentMember) {
+                // Increase quality score based on quiz performance
+                const qualityIncrease = score >= 80 ? 5 : score >= 60 ? 3 : 1;
+                currentMember.quality = Math.min(100, currentMember.quality + qualityIncrease);
+                
+                // Update total score
+                currentMember.totalScore = parseFloat(calculateFinalScore(
+                    currentMember.activity, 
+                    currentMember.commitment, 
+                    currentMember.quality
+                ));
+                
+                // Update UI
+                qualityScore.textContent = currentMember.quality;
+                finalScore.textContent = currentMember.totalScore;
+            }
+            
+            // Show results
+            quizContainer.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full ${score >= 70 ? 'bg-green-100' : score >= 50 ? 'bg-yellow-100' : 'bg-red-100'} mb-6">
+                        <i class="fas ${score >= 70 ? 'fa-trophy' : score >= 50 ? 'fa-check-circle' : 'fa-exclamation-circle'} text-3xl ${score >= 70 ? 'text-green-600' : score >= 50 ? 'text-yellow-600' : 'text-red-600'}"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Quiz Completed!</h3>
+                    <p class="text-gray-600 mb-6">You scored <span class="font-bold text-2xl ${score >= 70 ? 'text-green-600' : score >= 50 ? 'text-yellow-600' : 'text-red-600'}">${score.toFixed(1)}%</span></p>
+                    <p class="mb-8">You got ${correctAnswers} out of ${activeQuiz.questions.length} questions correct.</p>
+                    <div class="flex justify-center space-x-4">
+                        <button id="retakeQuizBtn" class="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            Retake Quiz
+                        </button>
+                        <button id="backToTasksBtn" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Back to Tasks
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners
+            document.getElementById('retakeQuizBtn').addEventListener('click', () => {
+                renderQuiz(activeQuiz);
+            });
+            
+            document.getElementById('backToTasksBtn').addEventListener('click', () => {
+                switchTab('tasks');
+            });
+            
+            // Show toast
+            showToast(`Quiz completed! Your score: ${score.toFixed(1)}%`);
+            
+            // Update storage
+            updateStorage();
+            updateCharts();
+            renderLeaderboard();
+        };
+
+        // =========== LEADERBOARD ===========
+        const renderLeaderboard = () => {
+            leaderboardList.innerHTML = '';
+            
+            // Sort members by total score (descending)
+            const sortedMembers = [...appState.members].sort((a, b) => b.totalScore - a.totalScore);
+            
+            // Determine current user rank
+            const currentUserRank = sortedMembers.findIndex(m => m.role === currentRole) + 1;
+            
+            // Update rank badge in header if exists
+            const rankBadge = document.getElementById('userRankBadge');
+            if (!rankBadge) {
+                // Create rank badge if it doesn't exist
+                const userProfileDiv = document.querySelector('.flex.items-center.space-x-3');
+                const badge = document.createElement('div');
+                badge.id = 'userRankBadge';
+                badge.className = `px-3 py-1 rounded-full text-sm font-bold ${currentUserRank <= 3 ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`;
+                badge.textContent = `Rank #${currentUserRank}`;
+                userProfileDiv.appendChild(badge);
+            } else {
+                rankBadge.textContent = `Rank #${currentUserRank}`;
+                rankBadge.className = `px-3 py-1 rounded-full text-sm font-bold ${currentUserRank <= 3 ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`;
+            }
+            
+            // Render top members
+            sortedMembers.forEach((member, index) => {
+                const rank = index + 1;
+                const isCurrentUser = member.role === currentRole;
+                
+                const memberElement = document.createElement('div');
+                memberElement.className = `p-4 border-b border-gray-100 ${isCurrentUser ? 'bg-blue-50' : ''}`;
+                
+                memberElement.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full ${rank <= 3 ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'} font-bold mr-4">
+                            ${rank}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between">
+                                <div>
+                                    <h4 class="font-bold">${member.name}</h4>
+                                    <div class="flex items-center mt-1">
+                                        <span class="role-tag ${departmentColors[roleNames[member.role]]} mr-2">${roleNames[member.role]}</span>
+                                        ${isCurrentUser ? '<span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">You</span>' : ''}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-2xl font-bold text-gray-800">${member.totalScore.toFixed(1)}</p>
+                                    <p class="text-sm text-gray-500">Total Score</p>
+                                </div>
+                            </div>
+                            <div class="mt-3 grid grid-cols-3 gap-2">
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Activity</p>
+                                    <p class="font-bold">${member.activity}</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Commitment</p>
+                                    <p class="font-bold">${member.commitment}</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Quality</p>
+                                    <p class="font-bold">${member.quality}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                leaderboardList.appendChild(memberElement);
+            });
+        };
+
+        // =========== CHARTS ===========
+        let departmentChart, taskCompletionChart, performanceTrendChart, taskDistributionChart, topMembersChart;
+
+        const updateCharts = () => {
+            // Update department performance chart
+            if (departmentChart) {
+                departmentChart.destroy();
+            }
+            
+            const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+            const departments = ['Programming', 'Media', 'Leader'];
+            const departmentScores = departments.map(dept => {
+                const deptMembers = appState.members.filter(m => roleNames[m.role] === dept);
+                if (deptMembers.length === 0) return 0;
+                const total = deptMembers.reduce((sum, member) => sum + member.totalScore, 0);
+                return (total / deptMembers.length).toFixed(1);
+            });
+            
+            departmentChart = new Chart(departmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: departments,
+                    datasets: [{
+                        label: 'Average Score',
+                        data: departmentScores,
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#6366f1'],
+                        borderColor: ['#2563eb', '#7c3aed', '#4f46e5'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Update task completion chart
+            if (taskCompletionChart) {
+                taskCompletionChart.destroy();
+            }
+            
+            const taskCompletionCtx = document.getElementById('taskCompletionChart').getContext('2d');
+            const completedTasks = appState.tasks.filter(t => t.completed).length;
+            const pendingTasks = appState.tasks.length - completedTasks;
+            
+            taskCompletionChart = new Chart(taskCompletionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending'],
+                    datasets: [{
+                        data: [completedTasks, pendingTasks],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Update performance trend chart
+            if (performanceTrendChart) {
+                performanceTrendChart.destroy();
+            }
+            
+            const performanceTrendCtx = document.getElementById('performanceTrendChart').getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
+            const performanceData = [78, 80, 82, 84, 85, 86, 87.2]; // Simulated data
+            
+            performanceTrendChart = new Chart(performanceTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Team Performance',
+                        data: performanceData,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Update task distribution chart
+            if (taskDistributionChart) {
+                taskDistributionChart.destroy();
+            }
+            
+            const taskDistributionCtx = document.getElementById('taskDistributionChart').getContext('2d');
+            const taskCounts = {
+                Programming: appState.tasks.filter(t => t.department === 'Programming').length,
+                Media: appState.tasks.filter(t => t.department === 'Media').length,
+                Leader: appState.tasks.filter(t => t.department === 'Leader').length
+            };
+            
+            taskDistributionChart = new Chart(taskDistributionCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: Object.keys(taskCounts),
+                    datasets: [{
+                        data: Object.values(taskCounts),
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(139, 92, 246, 0.7)',
+                            'rgba(99, 102, 241, 0.7)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+            
+            // Update top members chart
+            if (topMembersChart) {
+                topMembersChart.destroy();
+            }
+            
+            const topMembersCtx = document.getElementById('topMembersChart').getContext('2d');
+            const sortedMembers = [...appState.members].sort((a, b) => b.totalScore - a.totalScore).slice(0, 5);
+            
+            topMembersChart = new Chart(topMembersCtx, {
+                type: 'horizontalBar',
+                data: {
+                    labels: sortedMembers.map(m => m.name),
+                    datasets: [{
+                        label: 'Total Score',
+                        data: sortedMembers.map(m => m.totalScore),
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        };
+
+        // =========== TAB MANAGEMENT ===========
+        const switchTab = (tabName) => {
+            // Update tab styles
+            Object.keys(tabs).forEach(tab => {
+                if (tab === tabName) {
+                    tabs[tab].classList.add('tab-active');
+                    tabs[tab].classList.remove('text-gray-600');
+                } else {
+                    tabs[tab].classList.remove('tab-active');
+                    tabs[tab].classList.add('text-gray-600');
+                }
+            });
+            
+            // Show/hide sections
+            Object.keys(sections).forEach(section => {
+                if (section === tabName) {
+                    sections[section].classList.remove('hidden');
+                    sections[section].classList.add('fade-in');
+                } else {
+                    sections[section].classList.add('hidden');
+                    sections[section].classList.remove('fade-in');
+                }
+            });
+            
+            // Special handling for quiz tab
+            if (tabName === 'quiz') {
+                const availableQuiz = checkForAvailableQuiz();
+                if (availableQuiz) {
+                    renderQuiz(availableQuiz);
+                } else {
+                    quizContainer.innerHTML = `
+                        <div class="text-center py-8">
+                            <div class="inline-block bg-blue-100 p-4 rounded-full mb-4">
+                                <i class="fas fa-question-circle text-blue-600 text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Complete a Task First!</h3>
+                            <p class="text-gray-600 mb-6">Quizzes become available after you complete tasks. Complete a task from the Tasks tab to unlock quizzes.</p>
+                            <button id="goToTasksBtn" class="gradient-bg text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition">
+                                <i class="fas fa-tasks mr-2"></i>Go to Tasks
+                            </button>
+                        </div>
+                    `;
+                    
+                    document.getElementById('goToTasksBtn').addEventListener('click', () => {
+                        switchTab('tasks');
+                    });
+                }
+            }
+            
+            // Update charts when analytics tab is opened
+            if (tabName === 'analytics') {
+                setTimeout(updateCharts, 100);
+            }
+        };
+
+        // =========== NOTIFICATION MANAGEMENT ===========
+        const updateNotificationCount = () => {
+            const unreadCount = appState.notifications.filter(n => !n.read).length;
+            notificationCount.textContent = unreadCount;
+            
+            if (unreadCount === 0) {
+                notificationCount.classList.add('hidden');
+            } else {
+                notificationCount.classList.remove('hidden');
+            }
+        };
+
+        const renderNotifications = () => {
+            const notificationList = document.querySelector('#notificationDropdown .max-h-64');
+            if (!notificationList) return;
+            
+            notificationList.innerHTML = appState.notifications.map(notification => `
+                <div class="p-3 border-b hover:bg-gray-50 cursor-pointer ${notification.read ? 'opacity-70' : ''}" data-id="${notification.id}">
+                    <div class="flex items-start">
+                        <div class="${notification.type === 'task' ? 'bg-green-100' : 'bg-blue-100'} p-2 rounded-full mr-3">
+                            <i class="fas ${notification.type === 'task' ? 'fa-check' : 'fa-question'} ${notification.type === 'task' ? 'text-green-600' : 'text-blue-600'}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm">${notification.type === 'task' ? 'Task Completed' : 'Quiz Available'}</p>
+                            <p class="text-xs text-gray-500">${notification.message}</p>
+                            <p class="text-xs text-gray-400 mt-1">${notification.time}</p>
+                        </div>
+                        ${!notification.read ? '<div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>' : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners to mark as read
+            notificationList.querySelectorAll('.p-3').forEach(item => {
+                item.addEventListener('click', () => {
+                    const notificationId = parseInt(item.dataset.id);
+                    const notification = appState.notifications.find(n => n.id === notificationId);
+                    if (notification) {
+                        notification.read = true;
+                        updateStorage();
+                        updateNotificationCount();
+                        renderNotifications();
+                    }
+                });
+            });
+        };
+
+        // =========== EVENT LISTENERS ===========
+        roleSelector.addEventListener('change', (e) => {
+            currentRole = e.target.value;
+            updateUIForRole();
+        });
+
+        notificationBtn.addEventListener('click', () => {
+            notificationDropdown.classList.toggle('hidden');
+            renderNotifications();
+        });
+
+        // Close notification dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
+                notificationDropdown.classList.add('hidden');
+            }
+        });
+
+        // Tab switching
+        Object.keys(tabs).forEach(tab => {
+            tabs[tab].addEventListener('click', () => switchTab(tab));
+        });
+
+        // Go to tasks button
+        goToTasksBtn.addEventListener('click', () => {
+            switchTab('tasks');
+        });
+
+        // =========== INITIALIZATION ===========
+        const init = () => {
+            // Set initial role
+            currentRole = appState.currentRole;
+            
+            // Update UI for initial role
+            updateUIForRole();
+            
+            // Initialize charts
+            updateCharts();
+            
+            // Update notification count
+            updateNotificationCount();
+            
+            // Set initial tab
+            switchTab('tasks');
+            
+            // Show welcome message
+            setTimeout(() => {
+                showToast("Welcome to TeamSync Pro! Switch roles to see different perspectives.");
+            }, 1000);
+        };
+
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
